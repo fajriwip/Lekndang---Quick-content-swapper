@@ -11,7 +11,7 @@ if (!root) throw new Error("Root element not found")
 framer.showUI({
     position: "top right",
     width: 340,
-    height: 200,
+    height: 250,
     resizable: 'height'
 })
 

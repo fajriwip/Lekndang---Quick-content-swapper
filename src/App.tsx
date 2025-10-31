@@ -1,5 +1,5 @@
 import { framer, isTextNode } from "framer-plugin"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import "./App.css"
 
 // Main plugin component
@@ -9,6 +9,8 @@ export default function App() {
     const [newImageUrl, setNewImageUrl] = useState("")
     const [contentType, setContentType] = useState<"text" | "image">("text")
     const [message, setMessage] = useState("")
+    const [useFileUpload, setUseFileUpload] = useState(false)
+    const fileInputRef = useRef<HTMLInputElement>(null)
 
     // Subscribe to selection changes
     useEffect(() => {
@@ -16,6 +18,30 @@ export default function App() {
             setSelection(newSelection)
         })
     }, [])
+
+    // Handle file selection
+    const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0]
+        if (!file) return
+
+        // Validate file type
+        if (!file.type.startsWith("image/")) {
+            setMessage("Please select a valid image file")
+            return
+        }
+
+        // Read file and convert to data URL
+        const reader = new FileReader()
+        reader.onload = (e) => {
+            const result = e.target?.result as string
+            setNewImageUrl(result)
+            setMessage("Image loaded from computer")
+        }
+        reader.onerror = () => {
+            setMessage("Error reading file")
+        }
+        reader.readAsDataURL(file)
+    }
 
     // Handle content swap
     const handleSwap = async () => {
@@ -35,6 +61,7 @@ export default function App() {
                     }
                 }
                 setMessage(`Text updated for ${textLayersUpdated} layer(s)`)
+                setNewText("")
             } else if (contentType === "image" && newImageUrl) {
                 // For images, use framer.setImage() with proper API
                 let imagesUpdated = 0
@@ -55,6 +82,11 @@ export default function App() {
                 // Restore original selection
                 await framer.setSelection(selection.map(n => n.id))
                 setMessage(`Image updated for ${imagesUpdated} layer(s)`)
+                setNewImageUrl("")
+                setUseFileUpload(false)
+                if (fileInputRef.current) {
+                    fileInputRef.current.value = ""
+                }
             } else {
                 setMessage("Please enter content to swap")
             }
@@ -98,13 +130,56 @@ export default function App() {
                 </div>
             ) : (
                 <div className="input-group">
-                    <label>Image URL</label>
-                    <input
-                        type="text"
-                        value={newImageUrl}
-                        onChange={(e) => setNewImageUrl(e.target.value)}
-                        placeholder="https://example.com/image.jpg"
-                    />
+                    <label>Image Source</label>
+
+                    {!useFileUpload ? (
+                        <>
+                            <input
+                                type="text"
+                                value={newImageUrl}
+                                onChange={(e) => setNewImageUrl(e.target.value)}
+                                placeholder="https://example.com/image.jpg"
+                            />
+                            <button
+                                className="file-upload-button"
+                                onClick={() => setUseFileUpload(!useFileUpload)}
+                            >
+                                Or Upload from Computer
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <div className="file-upload-area">
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleFileSelect}
+                                    style={{ display: "none" }}
+                                />
+                                <button
+                                    className="file-upload-button"
+                                    onClick={() => fileInputRef.current?.click()}
+                                >
+                                    📁 Choose Image File
+                                </button>
+                                {newImageUrl && (
+                                    <p className="file-loaded">
+                                        ✓ Image loaded successfully
+                                    </p>
+                                )}
+                            </div>
+                            <button
+                                className="toggle-upload-button"
+                                onClick={() => {
+                                    setUseFileUpload(false)
+                                    setNewImageUrl("")
+                                }}
+                            >
+                                Use URL instead
+                            </button>
+                        </>
+                    )}
                 </div>
             )}
 

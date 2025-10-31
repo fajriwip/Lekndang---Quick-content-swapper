@@ -74,6 +74,61 @@ h2 {
 
 .input-group textarea {
     resize: vertical;
+    height: auto;
+}
+
+.toggle-upload-button {
+    width: 100%;
+    padding: 8px;
+    margin-top: 8px;
+    background: transparent;
+    color: var(--framer-color-tint);
+    border: 1px solid var(--framer-color-tint);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.toggle-upload-button:hover {
+    background: var(--framer-color-tint);
+    color: white;
+}
+
+.file-upload-area {
+    padding: 16px;
+    border: 2px dashed var(--framer-color-divider);
+    border-radius: 6px;
+    background: var(--framer-color-bg-secondary);
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.file-upload-button {
+    padding: 12px 16px;
+    background: var(--framer-color-bg);
+    color: var(--framer-color-text);
+    border: 1px solid var(--framer-color-divider);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    width: 100%;
+}
+
+.file-upload-button:hover {
+    background: var(--framer-color-tint);
+    color: white;
+    border-color: var(--framer-color-tint);
+}
+
+.file-loaded {
+    margin: 8px 0 0 0;
+    font-size: 12px;
+    color: #4CAF50;
+    font-weight: 500;
 }
 
 .swap-button {
