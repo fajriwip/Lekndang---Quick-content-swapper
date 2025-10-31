@@ -1,46 +1,124 @@
-import { framer, CanvasNode } from "framer-plugin"
+import { framer, isTextNode } from "framer-plugin"
 import { useState, useEffect } from "react"
 import "./App.css"
 
-framer.showUI({
-    position: "top right",
-    width: 240,
-    height: 95,
-})
+// Main plugin component
+export default function App() {
+    const [selection, setSelection] = useState<any[]>([])
+    const [newText, setNewText] = useState("")
+    const [newImageUrl, setNewImageUrl] = useState("")
+    const [contentType, setContentType] = useState<"text" | "image">("text")
+    const [message, setMessage] = useState("")
 
-function useSelection() {
-    const [selection, setSelection] = useState<CanvasNode[]>([])
-
+    // Subscribe to selection changes
     useEffect(() => {
-        return framer.subscribeToSelection(setSelection)
+        return framer.subscribeToSelection((newSelection) => {
+            setSelection(newSelection)
+        })
     }, [])
 
-    return selection
-}
+    // Handle content swap
+    const handleSwap = async () => {
+        if (selection.length === 0) {
+            setMessage("Please select layers to swap content")
+            return
+        }
 
-export function App() {
-    const selection = useSelection()
-    const layer = selection.length === 1 ? "layer" : "layers"
-
-    const handleAddSvg = async () => {
-        await framer.addSVG({
-            svg: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path fill="#999" d="M20 0v8h-8L4 0ZM4 8h8l8 8h-8v8l-8-8Z"/></svg>`,
-            name: "Logo.svg",
-        })
+        try {
+            if (contentType === "text" && newText) {
+                // Swap text content - USE setText() METHOD
+                let textLayersUpdated = 0
+                for (const node of selection) {
+                    if (isTextNode(node)) {
+                        node.setText(newText)  // CORRECT METHOD
+                        textLayersUpdated++
+                    }
+                }
+                setMessage(`Text updated for ${textLayersUpdated} layer(s)`)
+            } else if (contentType === "image" && newImageUrl) {
+                // For images, use framer.setImage() with proper API
+                let imagesUpdated = 0
+                for (const node of selection) {
+                    try {
+                        // Select the node
+                        await framer.setSelection([node.id])
+                        // Set image on the selected node
+                        await framer.setImage({
+                            image: newImageUrl
+                        })
+                        imagesUpdated++
+                    } catch (err) {
+                        // Skip nodes that don't support images
+                        console.log("Could not set image on this node")
+                    }
+                }
+                // Restore original selection
+                await framer.setSelection(selection.map(n => n.id))
+                setMessage(`Image updated for ${imagesUpdated} layer(s)`)
+            } else {
+                setMessage("Please enter content to swap")
+            }
+        } catch (error: any) {
+            setMessage("Error swapping content: " + error.message)
+        }
     }
 
     return (
-        <main>
-            <p>
-                Welcome! Check out the{" "}
-                <a href="https://framer.com/developers/plugins/introduction" target="_blank">
-                    Docs
-                </a>{" "}
-                to start. You have {selection.length} {layer} selected.
-            </p>
-            <button className="framer-button-primary" onClick={handleAddSvg}>
-                Insert Logo
+        <div className="plugin-container">
+            <h2>Quick Content Swapper</h2>
+
+            <div className="info">
+                <p>Selected layers: {selection.length}</p>
+            </div>
+
+            <div className="content-type-selector">
+                <button
+                    className={contentType === "text" ? "active" : ""}
+                    onClick={() => setContentType("text")}
+                >
+                    Text
+                </button>
+                <button
+                    className={contentType === "image" ? "active" : ""}
+                    onClick={() => setContentType("image")}
+                >
+                    Image
+                </button>
+            </div>
+
+            {contentType === "text" ? (
+                <div className="input-group">
+                    <label>New Text Content</label>
+                    <textarea
+                        value={newText}
+                        onChange={(e) => setNewText(e.target.value)}
+                        placeholder="Enter text to replace..."
+                        rows={4}
+                    />
+                </div>
+            ) : (
+                <div className="input-group">
+                    <label>Image URL</label>
+                    <input
+                        type="text"
+                        value={newImageUrl}
+                        onChange={(e) => setNewImageUrl(e.target.value)}
+                        placeholder="https://example.com/image.jpg"
+                    />
+                </div>
+            )}
+
+            <button
+                className="swap-button"
+                onClick={handleSwap}
+                disabled={selection.length === 0}
+            >
+                Swap Content
             </button>
-        </main>
+
+            {message && (
+                <div className="message">{message}</div>
+            )}
+        </div>
     )
 }

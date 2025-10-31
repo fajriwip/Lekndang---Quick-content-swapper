@@ -1,8 +1,9 @@
 {
   "id": "63cd45",
-  "name": "Lekndang Quick Content Swapperl",
+  "name": "Lekndang - Quick Content Swapperl",
   "modes": [
     "canvas"
   ],
-  "icon": "/icon.svg"
+  "icon": "/icon.svg",
+  "description": "Swap text and images across multiple layers with one click"
 }
