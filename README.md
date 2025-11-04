@@ -27,9 +27,6 @@ Allow users to save, name, and reuse sets of text or image presets for bulk swap
 - [ ] CSV/JSON Bulk Import
 Enable users to upload CSV or JSON files with lists of text, image URLs, or style data, mapping each entry to selected layers. This brings automation and scalability for larger projects and landing page campaigns.​
 
-- [ ] Undo/Redo Support
-Provide a reliable way to revert recent changes or to redo swaps, helping users quickly fix mistakes and experiment more freely.​
-
 - [ ] Advanced Layer Filtering
 Add smart filters so users can bulk swap only text layers, only image layers, or only layers that meet certain criteria (like specific color, font, tag, etc.).​
 
